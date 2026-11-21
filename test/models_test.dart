@@ -116,8 +116,11 @@ void main() {
       expect(profile.isComplete, isFalse);
     });
 
-    test('round-trips through JSON', () {
-      final profile = adult()..goalWeight = 75;
+    test('round-trips through JSON including weight check-in history', () {
+      final profile = adult()
+        ..goalWeight = 75
+        ..recordWeight(82.0, at: DateTime(2026, 9, 1))
+        ..recordWeight(80.0, at: DateTime(2026, 10, 5));
       final restored = HealthProfile()
         ..restore(profile.toJson().cast<String, dynamic>());
       expect(restored.name, 'Ada');
@@ -129,6 +132,28 @@ void main() {
       expect(restored.goalWeight, 75);
       expect(restored.formulaSetting, 'Male');
       expect(restored.calories, profile.calories);
+      expect(restored.weightHistory, hasLength(2));
+      expect(restored.weightHistory.first.kg, 82.0);
+      expect(restored.weightHistory.last.kg, 80.0);
+      expect(
+        restored.weightCheckInDue(now: DateTime(2026, 11, 20)),
+        isTrue,
+      );
+      expect(
+        restored.weightCheckInDue(now: DateTime(2026, 10, 20)),
+        isFalse,
+      );
+    });
+
+    test('recordWeight merges same-day check-ins and recalculates targets', () {
+      final profile = adult();
+      final beforeKcal = profile.calories;
+      final day = DateTime(2026, 11, 21);
+      profile.recordWeight(78.0, at: day);
+      profile.recordWeight(75.0, at: day);
+      expect(profile.weight, 75.0);
+      expect(profile.weightHistory, hasLength(1));
+      expect(profile.calories, lessThan(beforeKcal));
     });
   });
 

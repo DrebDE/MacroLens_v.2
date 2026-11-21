@@ -4,6 +4,7 @@ import '../catalog.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../ui/common.dart';
+import '../ui/portion_guide.dart';
 import 'food_picker_page.dart';
 
 /// Lets a user edit an existing logged meal (food, portion, unit, meal, date).
@@ -13,11 +14,13 @@ class EditEntryPage extends StatefulWidget {
     required this.entry,
     this.catalog,
     this.customFoods = const [],
+    this.recentFoods = const [],
   });
 
   final MealEntry entry;
   final FoodCatalog? catalog;
   final List<Food> customFoods;
+  final List<Food> recentFoods;
 
   @override
   State<EditEntryPage> createState() => _EditEntryPageState();
@@ -59,6 +62,7 @@ class _EditEntryPageState extends State<EditEntryPage> {
         builder: (_) => FoodPickerPage(
           catalog: widget.catalog,
           customFoods: widget.customFoods,
+          recentFoods: widget.recentFoods,
           selected: selectedFood,
           allowEnterFromLabel: false,
         ),
@@ -162,13 +166,27 @@ class _EditEntryPageState extends State<EditEntryPage> {
               ),
             ),
             const SizedBox(height: 14),
-            const Text(
-              'Portion',
-              style: TextStyle(
-                color: AppColors.ink,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-              ),
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Portion',
+                    style: TextStyle(
+                      color: AppColors.ink,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                PortionGuideButton(
+                  onTap: () => showPortionGuide(
+                    context,
+                    unit: unit,
+                    onPickGrams: (g) =>
+                        setState(() => amount.text = unit.formatGrams(g)),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 6),
             PortionUnitFields(
@@ -329,6 +347,7 @@ Future<void> openEditEntry(
   required ValueChanged<MealEntry> onUpdate,
   FoodCatalog? catalog,
   List<Food> customFoods = const [],
+  List<Food> recentFoods = const [],
 }) async {
   final updated = await Navigator.of(context).push<MealEntry>(
     MaterialPageRoute<MealEntry>(
@@ -337,6 +356,7 @@ Future<void> openEditEntry(
         entry: entry,
         catalog: catalog,
         customFoods: customFoods,
+        recentFoods: recentFoods,
       ),
     ),
   );

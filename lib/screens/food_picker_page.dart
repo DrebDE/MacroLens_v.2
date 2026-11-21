@@ -18,6 +18,7 @@ class FoodPickerPage extends StatefulWidget {
     super.key,
     this.catalog,
     this.customFoods = const [],
+    this.recentFoods = const [],
     this.aiEstimate,
     this.selected,
     this.allowEnterFromLabel = true,
@@ -25,6 +26,7 @@ class FoodPickerPage extends StatefulWidget {
 
   final FoodCatalog? catalog;
   final List<Food> customFoods;
+  final List<Food> recentFoods;
   final Food? aiEstimate;
   final Food? selected;
   final bool allowEnterFromLabel;
@@ -56,6 +58,11 @@ class _FoodPickerPageState extends State<FoodPickerPage> {
     final matchesAi = widget.aiEstimate != null &&
         (normalized.isEmpty ||
             normalizeFoodText(widget.aiEstimate!.name).contains(normalized));
+    final matchingRecent = widget.recentFoods.where((food) {
+      if (normalized.isEmpty) return true;
+      return normalizeFoodText(food.name).contains(normalized) ||
+          food.aliases.any((a) => normalizeFoodText(a).contains(normalized));
+    }).toList();
     final results = activeCatalog.search(
       query,
       customFoods: widget.customFoods,
@@ -99,6 +106,19 @@ class _FoodPickerPageState extends State<FoodPickerPage> {
                     onTap: () => choose(widget.aiEstimate!),
                   ),
                   const SizedBox(height: 14),
+                ],
+                if (matchingRecent.isNotEmpty) ...[
+                  const _ListLabel('Recently logged'),
+                  for (final food in matchingRecent)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: _FoodTile(
+                        food: food,
+                        selected: food == widget.selected,
+                        onTap: () => choose(food),
+                      ),
+                    ),
+                  const SizedBox(height: 6),
                 ],
                 if (widget.allowEnterFromLabel) ...[
                   Material(

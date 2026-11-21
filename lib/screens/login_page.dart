@@ -149,24 +149,36 @@ class _LoginPageState extends State<LoginPage> {
                         }),
                       ),
                       const SizedBox(height: 18),
-                      if (register) ...[
-                        TextFormField(
-                          controller: name,
-                          textCapitalization: TextCapitalization.words,
-                          textInputAction: TextInputAction.next,
-                          maxLength: 60,
-                          decoration: const InputDecoration(
-                            labelText: 'Full name',
-                            hintText: 'Alex Smith',
-                            counterText: '',
-                            prefixIcon: Icon(Icons.person_outline),
-                          ),
-                          validator: (value) => (value ?? '').trim().isEmpty
-                              ? 'Enter your full name.'
-                              : null,
-                        ),
-                        const SizedBox(height: 12),
-                      ],
+                      AnimatedSize(
+                        duration: MediaQuery.disableAnimationsOf(context)
+                            ? Duration.zero
+                            : const Duration(milliseconds: 220),
+                        curve: Curves.easeOutCubic,
+                        child: register
+                            ? Column(
+                                children: [
+                                  TextFormField(
+                                    controller: name,
+                                    textCapitalization:
+                                        TextCapitalization.words,
+                                    textInputAction: TextInputAction.next,
+                                    maxLength: 60,
+                                    decoration: const InputDecoration(
+                                      labelText: 'Full name',
+                                      hintText: 'Alex Smith',
+                                      counterText: '',
+                                      prefixIcon: Icon(Icons.person_outline),
+                                    ),
+                                    validator: (value) =>
+                                        (value ?? '').trim().isEmpty
+                                            ? 'Enter your full name.'
+                                            : null,
+                                  ),
+                                  const SizedBox(height: 12),
+                                ],
+                              )
+                            : const SizedBox.shrink(),
+                      ),
                       TextFormField(
                         controller: email,
                         keyboardType: TextInputType.emailAddress,

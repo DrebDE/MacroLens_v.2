@@ -9,6 +9,7 @@ import '../models.dart';
 import '../scanner_service.dart';
 import '../theme.dart';
 import '../ui/common.dart';
+import '../ui/portion_guide.dart';
 import 'food_picker_page.dart';
 import 'manual_add_page.dart';
 
@@ -22,6 +23,7 @@ class ScannerPage extends StatefulWidget {
     this.targetVersion = 0,
     this.catalog,
     this.customFoods = const [],
+    this.recentFoods = const [],
     this.scannerService,
     @visibleForTesting this.initialEstimate,
     @visibleForTesting this.initialFood,
@@ -37,6 +39,7 @@ class ScannerPage extends StatefulWidget {
   final int targetVersion;
   final FoodCatalog? catalog;
   final List<Food> customFoods;
+  final List<Food> recentFoods;
 
   final ScannerService? scannerService;
   final ScanEstimate? initialEstimate;
@@ -291,6 +294,7 @@ class _ScannerPageState extends State<ScannerPage> {
         builder: (_) => FoodPickerPage(
           catalog: widget.catalog,
           customFoods: widget.customFoods,
+          recentFoods: widget.recentFoods,
           aiEstimate: aiEstimate,
           selected: selectedFood,
           allowEnterFromLabel: true,
@@ -408,156 +412,212 @@ class _ScannerPageState extends State<ScannerPage> {
           onTapDate: _pickEntryDay,
         ),
         const SizedBox(height: 12),
-        if (manualMode) ...[
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: () => setState(() => manualMode = false),
-              icon: const Icon(Icons.camera_alt_outlined, size: 18),
-              label: const Text('Back to Nouri photo scan'),
-              style: TextButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-              ),
-            ),
-          ),
-          const SizedBox(height: 6),
-          ManualEntryForm(
-            day: entryDay,
-            initialMeal: meal,
-            initialMode: manualEntryTab,
-            initialCustomName: manualPrefillName,
-            catalog: widget.catalog,
-            customFoods: widget.customFoods,
-            onSaveCustomFood: widget.onSaveCustomFood,
-            onDayChanged: (day) => setState(() => entryDay = day),
-            onMealChanged: (value) => setState(() => meal = value),
-            onLog: _handleManualLog,
-          ),
-        ] else ...[
-          const InfoNote(
-            icon: Icons.restaurant_outlined,
-            text: 'Nouri scans food and drinks only.',
-          ),
-          const SizedBox(height: 14),
-          _PhotoPreview(bytes: photoBytes),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: busy ? null : () => pick(ImageSource.camera),
-                  icon: const Icon(Icons.camera_alt_outlined, size: 19),
-                  label: const Text(
-                    'Camera',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 9),
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: busy ? null : () => pick(ImageSource.gallery),
-                  icon: const Icon(Icons.photo_library_outlined, size: 19),
-                  label: const Text(
-                    'Gallery',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          if (photoBytes != null)
-            Align(
-              alignment: Alignment.center,
-              child: TextButton.icon(
-                onPressed: busy ? null : removePhoto,
-                icon: const Icon(Icons.delete_outline_rounded, size: 18),
-                label: const Text('Remove photo'),
-              ),
-            ),
-          const SizedBox(height: 4),
-          SizedBox(
-            height: 50,
-            child: FilledButton.icon(
-              onPressed: photoBytes != null && !busy && configError == null
-                  ? analyze
-                  : null,
-              icon: busy
-                  ? const SizedBox.square(
-                      dimension: 19,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
-                  : const Icon(Icons.auto_awesome_rounded, size: 19),
-              label: Text(busy ? 'Nouri is looking…' : 'Scan with Nouri'),
-            ),
-          ),
-          if (busy) ...[
-            const SizedBox(height: 10),
-            SectionCard(
-              color: AppColors.paleGreen,
-              padding: const EdgeInsets.all(13),
-              child: Row(
-                children: [
-                  const SizedBox.square(
-                    dimension: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      slow
-                          ? 'The free scanner can take up to a minute to wake up. Nouri is still working on this photo.'
-                          : 'Nouri is analyzing the photo. This can take a moment if the scanner was asleep.',
-                      style: const TextStyle(
-                        color: AppColors.muted,
-                        fontSize: 11,
-                        height: 1.4,
+        AnimatedSwitcher(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 240),
+          switchInCurve: Curves.easeOutCubic,
+          switchOutCurve: Curves.easeInCubic,
+          child: manualMode
+              ? Column(
+                  key: const ValueKey<String>('manual-mode'),
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: () => setState(() => manualMode = false),
+                        icon: const Icon(Icons.camera_alt_outlined, size: 18),
+                        label: const Text('Back to Nouri photo scan'),
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 4,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-          if (configError != null) ...[
-            const SizedBox(height: 10),
-            InfoNote(
-              icon: Icons.cloud_off_outlined,
-              text: configError,
-            ),
-            const SizedBox(height: 8),
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: () => openManualEntry(),
-                icon: const Icon(Icons.edit_note_rounded, size: 19),
-                label: const Text('Add food manually'),
-              ),
-            ),
-          ],
-          if (error != null) ...[
-            const SizedBox(height: 12),
-            _buildErrorCard(),
-          ],
-          if (showConfirmation) ...[
-            const SizedBox(height: 16),
-            _buildConfirmation(context, amountGrams),
-          ],
-          const SizedBox(height: 10),
-          if (!showConfirmation && configError == null && error == null)
-            Center(
-              child: TextButton.icon(
-                onPressed: () => openManualEntry(),
-                icon: const Icon(Icons.edit_note_rounded, size: 18),
-                label: const Text('Add food manually'),
-              ),
-            ),
-        ],
+                    const SizedBox(height: 6),
+                    ManualEntryForm(
+                      day: entryDay,
+                      initialMeal: meal,
+                      initialMode: manualEntryTab,
+                      initialCustomName: manualPrefillName,
+                      catalog: widget.catalog,
+                      customFoods: widget.customFoods,
+                      recentFoods: widget.recentFoods,
+                      onSaveCustomFood: widget.onSaveCustomFood,
+                      onDayChanged: (day) => setState(() => entryDay = day),
+                      onMealChanged: (value) => setState(() => meal = value),
+                      onLog: _handleManualLog,
+                    ),
+                  ],
+                )
+              : Column(
+                  key: const ValueKey<String>('scan-mode'),
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const InfoNote(
+                      icon: Icons.restaurant_outlined,
+                      text: 'Nouri scans food and drinks only.',
+                    ),
+                    const SizedBox(height: 14),
+                    _PhotoPreview(bytes: photoBytes, scanning: busy),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed:
+                                busy ? null : () => pick(ImageSource.camera),
+                            icon:
+                                const Icon(Icons.camera_alt_outlined, size: 19),
+                            label: const Text(
+                              'Camera',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 9),
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed:
+                                busy ? null : () => pick(ImageSource.gallery),
+                            icon: const Icon(
+                              Icons.photo_library_outlined,
+                              size: 19,
+                            ),
+                            label: const Text(
+                              'Gallery',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (photoBytes != null)
+                      Align(
+                        alignment: Alignment.center,
+                        child: TextButton.icon(
+                          onPressed: busy ? null : removePhoto,
+                          icon:
+                              const Icon(Icons.delete_outline_rounded, size: 18),
+                          label: const Text('Remove photo'),
+                        ),
+                      ),
+                    const SizedBox(height: 4),
+                    SizedBox(
+                      height: 50,
+                      child: FilledButton.icon(
+                        onPressed:
+                            photoBytes != null && !busy && configError == null
+                                ? analyze
+                                : null,
+                        icon: busy
+                            ? const SizedBox.square(
+                                dimension: 19,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : const Icon(Icons.auto_awesome_rounded, size: 19),
+                        label: Text(
+                          busy ? 'Nouri is looking…' : 'Scan with Nouri',
+                        ),
+                      ),
+                    ),
+                    if (busy) ...[
+                      const SizedBox(height: 10),
+                      SectionCard(
+                        color: AppColors.paleGreen,
+                        padding: const EdgeInsets.all(13),
+                        child: Row(
+                          children: [
+                            const SizedBox.square(
+                              dimension: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                slow
+                                    ? 'The free scanner can take up to a minute to wake up. Nouri is still working on this photo.'
+                                    : 'Nouri is analyzing the photo. This can take a moment if the scanner was asleep.',
+                                style: const TextStyle(
+                                  color: AppColors.muted,
+                                  fontSize: 11,
+                                  height: 1.4,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                    if (configError != null) ...[
+                      const SizedBox(height: 10),
+                      InfoNote(
+                        icon: Icons.cloud_off_outlined,
+                        text: configError,
+                      ),
+                      const SizedBox(height: 8),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: () => openManualEntry(),
+                          icon: const Icon(Icons.edit_note_rounded, size: 19),
+                          label: const Text('Add food manually'),
+                        ),
+                      ),
+                    ],
+                    if (error != null) ...[
+                      const SizedBox(height: 12),
+                      _buildErrorCard(),
+                    ],
+                    AnimatedSwitcher(
+                      duration: MediaQuery.disableAnimationsOf(context)
+                          ? Duration.zero
+                          : const Duration(milliseconds: 300),
+                      switchInCurve: Curves.easeOutCubic,
+                      transitionBuilder: (child, animation) => FadeTransition(
+                        opacity: animation,
+                        child: SlideTransition(
+                          position: Tween<Offset>(
+                            begin: const Offset(0, 0.04),
+                            end: Offset.zero,
+                          ).animate(animation),
+                          child: child,
+                        ),
+                      ),
+                      child: showConfirmation
+                          ? Padding(
+                              key: ValueKey<String>(
+                                'confirm_${estimate!.foodName}_${estimate!.portionGuessG}',
+                              ),
+                              padding: const EdgeInsets.only(top: 16),
+                              child: _buildConfirmation(context, amountGrams),
+                            )
+                          : const SizedBox.shrink(
+                              key: ValueKey<String>('no-confirm'),
+                            ),
+                    ),
+                    const SizedBox(height: 10),
+                    if (!showConfirmation &&
+                        configError == null &&
+                        error == null)
+                      Center(
+                        child: TextButton.icon(
+                          onPressed: () => openManualEntry(),
+                          icon: const Icon(Icons.edit_note_rounded, size: 18),
+                          label: const Text('Add food manually'),
+                        ),
+                      ),
+                  ],
+                ),
+        ),
         const SizedBox(height: 4),
       ],
     );
@@ -794,13 +854,26 @@ class _ScannerPageState extends State<ScannerPage> {
             ),
           ),
           const SizedBox(height: 13),
-          const Text(
-            'Estimated portion',
-            style: TextStyle(
-              color: AppColors.ink,
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-            ),
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'Estimated portion',
+                  style: TextStyle(
+                    color: AppColors.ink,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              PortionGuideButton(
+                onTap: () => showPortionGuide(
+                  context,
+                  unit: unit,
+                  onPickGrams: setQuickAmount,
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 6),
           PortionUnitFields(
@@ -972,9 +1045,10 @@ class _TargetContextPill extends StatelessWidget {
 }
 
 class _PhotoPreview extends StatelessWidget {
-  const _PhotoPreview({required this.bytes});
+  const _PhotoPreview({required this.bytes, this.scanning = false});
 
   final Uint8List? bytes;
+  final bool scanning;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -984,7 +1058,10 @@ class _PhotoPreview extends StatelessWidget {
         decoration: BoxDecoration(
           color: const Color(0xFFEEF5ED),
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(
+            color: scanning ? AppColors.green : AppColors.border,
+            width: scanning ? 1.8 : 1,
+          ),
         ),
         child: bytes == null
             ? const Center(
@@ -1025,6 +1102,7 @@ class _PhotoPreview extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   Image.memory(bytes!, fit: BoxFit.cover),
+                  if (scanning) const _ScanBeamOverlay(),
                   Positioned(
                     top: 9,
                     right: 9,
@@ -1034,12 +1112,13 @@ class _PhotoPreview extends StatelessWidget {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: .55),
+                        color: (scanning ? AppColors.deepGreen : Colors.black)
+                            .withValues(alpha: .68),
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: const Text(
-                        'Selected photo',
-                        style: TextStyle(
+                      child: Text(
+                        scanning ? 'Nouri scanning' : 'Selected photo',
+                        style: const TextStyle(
                           color: Colors.white,
                           fontSize: 9.5,
                           fontWeight: FontWeight.w600,
@@ -1049,6 +1128,132 @@ class _PhotoPreview extends StatelessWidget {
                   ),
                 ],
               ),
+      );
+}
+
+class _ScanBeamOverlay extends StatefulWidget {
+  const _ScanBeamOverlay();
+
+  @override
+  State<_ScanBeamOverlay> createState() => _ScanBeamOverlayState();
+}
+
+class _ScanBeamOverlayState extends State<_ScanBeamOverlay>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1600),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.stop();
+      _controller.value = 0.5;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+        child: LayoutBuilder(
+          builder: (context, constraints) => Stack(
+            fit: StackFit.expand,
+            children: [
+              ColoredBox(color: AppColors.deepGreen.withValues(alpha: 0.16)),
+              AnimatedBuilder(
+                animation: _controller,
+                builder: (context, _) {
+                  final y = 12 + _controller.value * (constraints.maxHeight - 24);
+                  return Stack(
+                    children: [
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        top: (y - 24).clamp(0.0, constraints.maxHeight),
+                        height: 48,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                AppColors.green.withValues(alpha: 0.0),
+                                AppColors.lime.withValues(alpha: 0.45),
+                                AppColors.green.withValues(alpha: 0.0),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        left: 12,
+                        right: 12,
+                        top: y,
+                        height: 2.5,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: AppColors.lime,
+                            borderRadius: BorderRadius.circular(2),
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppColors.green.withValues(alpha: 0.85),
+                                blurRadius: 10,
+                                spreadRadius: 1,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
+              Positioned(
+                left: 12,
+                right: 12,
+                bottom: 10,
+                child: Center(
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: AppColors.deepGreen.withValues(alpha: 0.82),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.auto_awesome_rounded,
+                          color: AppColors.lime,
+                          size: 13,
+                        ),
+                        SizedBox(width: 5),
+                        Text(
+                          'Estimating food and portion…',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       );
 }
 

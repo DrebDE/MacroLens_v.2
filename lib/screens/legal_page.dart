@@ -127,7 +127,7 @@ const _privacySections = <(String, String)>[
   ),
   (
     'What stays on your phone',
-    'Your profile details (name, age, height, current weight, activity level, goal, optional goal weight, and calorie-estimate setting), saved custom foods, and meal history are stored only in private local app storage on your device. Android cloud backup is disabled in the app manifest.'
+    'Your profile details (name, age, height, current weight, weight check-in history, activity level, goal, optional goal weight, and calorie-estimate setting), saved custom foods, and meal history are stored only in private local app storage on your device. Android cloud backup is disabled in the app manifest.'
   ),
   (
     'What is sent during a food scan',

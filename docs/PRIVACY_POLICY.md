@@ -16,7 +16,7 @@ This notice describes what the MacroLens v2 app stores locally, what leaves the 
 The app stores the following in private local app storage (`SharedPreferences`):
 
 - the local demo sign-in flag;
-- your profile details (name, age, height, current weight, activity level, goal, optional goal weight, and calorie-estimate setting);
+- your profile details (name, age, height, current weight, weight check-in history, activity level, goal, optional goal weight, and calorie-estimate setting);
 - your custom foods (created from package labels or manual entry);
 - your meal history (food name, per-100-g values, portion grams, meal category, and date/time).
 

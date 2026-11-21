@@ -258,8 +258,23 @@ class _MacroLensAppState extends State<MacroLensApp> {
       entry: entry,
       catalog: foodCatalog,
       customFoods: customFoods,
+      recentFoods: _recentFoods,
       onUpdate: _updateEntry,
     );
+  }
+
+  List<Food> get _recentFoods {
+    final seen = <String>{};
+    final out = <Food>[];
+    for (final entry in entries) {
+      final key =
+          '${normalizeFoodText(entry.food.name)}|${entry.food.source.name}';
+      if (seen.add(key)) {
+        out.add(entry.food);
+        if (out.length >= 6) break;
+      }
+    }
+    return out;
   }
 
   @override
@@ -307,6 +322,7 @@ class _MacroLensAppState extends State<MacroLensApp> {
                                   targetVersion: scannerTargetVersion,
                                   catalog: foodCatalog,
                                   customFoods: customFoods,
+                                  recentFoods: _recentFoods,
                                   scannerService: widget.scannerService,
                                   onAdd: _addEntry,
                                   onSaveCustomFood: _saveCustomFood,

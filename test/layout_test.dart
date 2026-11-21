@@ -18,6 +18,7 @@ import 'package:macrolens/screens/scanner_page.dart';
 import 'package:macrolens/screens/today_page.dart';
 import 'package:macrolens/storage.dart';
 import 'package:macrolens/theme.dart';
+import 'package:macrolens/ui/portion_guide.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 HealthProfile adultProfile() => HealthProfile()
@@ -28,7 +29,10 @@ HealthProfile adultProfile() => HealthProfile()
   ..activity = 1.55
   ..goal = 'Lose weight'
   ..goalWeight = 78
-  ..formulaSetting = 'Female';
+  ..formulaSetting = 'Female'
+  ..recordWeight(86.2, at: DateTime(2026, 9, 1))
+  ..recordWeight(85.4, at: DateTime(2026, 10, 1))
+  ..recordWeight(84.5, at: DateTime(2026, 10, 15));
 
 HealthProfile teenProfile() => HealthProfile()
   ..name = 'Sam'
@@ -245,6 +249,8 @@ void main() {
       pageIsScaffold: true,
     );
     await scrollToBottom(tester);
+    await tester.drag(find.byType(ListView).first, const Offset(0, 1800));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Custom / label'));
     await tester.pumpAndSettle();
     await scrollToBottom(tester);
@@ -333,6 +339,46 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.person_outline_rounded));
     await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Offline portion guide fits 320px at 1.35x text without overflow',
+      (tester) async {
+    double? picked;
+    await pumpSurface(
+      tester,
+      Builder(
+        builder: (context) => Center(
+          child: FilledButton(
+            onPressed: () => showPortionGuide(
+              context,
+              onPickGrams: (g) => picked = g,
+            ),
+            child: const Text('Open guide'),
+          ),
+        ),
+      ),
+      width: 320,
+      height: 700,
+      textScale: 1.35,
+    );
+    await tester.tap(find.text('Open guide'));
+    await tester.pumpAndSettle();
+    expect(find.text('No-scale portion guide'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    final sheetScrollable = find.byType(Scrollable).last;
+    await tester.scrollUntilVisible(
+      find.text('Palm of your hand'),
+      120,
+      scrollable: sheetScrollable,
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('Palm of your hand'));
+    await tester.pumpAndSettle();
+    expect(picked, 90);
     expect(tester.takeException(), isNull);
   });
 }

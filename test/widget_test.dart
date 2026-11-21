@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -543,5 +544,167 @@ void main() {
     await tester.tap(find.byType(Checkbox));
     await tester.pumpAndSettle();
     expect(tester.widget<FilledButton>(createBtn).onPressed, isNotNull);
+  });
+
+  testWidgets(
+      'Upgrades: offline portion guide, serving multiplier chips, and recent foods work end-to-end',
+      (tester) async {
+    await configurePhone(tester);
+    final store = LocalStore();
+    await store.saveSignedIn(true);
+    await store.saveProfile(completedProfile());
+    await store.saveLog(<MealEntry>[
+      MealEntry(
+        id: 'recent-1',
+        food: const Food(
+          'White rice, cooked',
+          130,
+          2.7,
+          28.2,
+          0.3,
+          ['rice'],
+          id: 'white_rice',
+          servingGrams: 158,
+          servingLabel: '1 cup',
+        ),
+        grams: 158,
+        category: 'Lunch',
+        date: DateTime.now().subtract(const Duration(days: 1)),
+      ),
+    ]);
+    await pumpApp(tester);
+
+    // Open Scanner -> Manual entry -> Choose food shows RECENTLY LOGGED.
+    await tester.tap(find.widgetWithText(FilledButton, 'Add food'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add food manually'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Choose a food'));
+    await tester.pumpAndSettle();
+    expect(find.text('RECENTLY LOGGED'), findsOneWidget);
+
+    await tester.tap(find.text('White rice, cooked').first);
+    await tester.pumpAndSettle();
+
+    // Tap ½× serving chip -> 79 g (130 * 0.79 = 102.7 -> 103 kcal).
+    await tester.tap(find.text('½× (79 g)'));
+    await tester.pumpAndSettle();
+    expect(find.text('103'), findsOneWidget);
+
+    // Open Portion guide and apply Palm cue (~90 g).
+    await tester.tap(find.text('Portion guide'));
+    await tester.pumpAndSettle();
+    expect(find.text('No-scale portion guide'), findsOneWidget);
+    await tester.tap(find.text('Palm of your hand'));
+    await tester.pumpAndSettle();
+    expect(find.text('90 g'), findsOneWidget);
+  });
+
+  testWidgets(
+      'Upgrades: Profile weight check-in updates daily targets, records history, and persists',
+      (tester) async {
+    await configurePhone(tester);
+    final profile = completedProfile()
+      ..recordWeight(82.0, at: DateTime.now().subtract(const Duration(days: 35)))
+      ..recordWeight(80.0, at: DateTime.now().subtract(const Duration(days: 31)));
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      LocalStore.demoSessionKey: true,
+      LocalStore.profileKey: jsonEncode(profile.toJson()),
+    });
+    await pumpApp(tester);
+
+    await tester.tap(find.byIcon(Icons.person_outline_rounded));
+    await tester.pumpAndSettle();
+    expect(find.text('Weight check-in'), findsOneWidget);
+    expect(find.text('Check-in due'), findsOneWidget);
+    expect(find.text('2,759'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Update weight'));
+    await tester.pumpAndSettle();
+    expect(find.text('Update current weight'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextFormField), '75');
+    await tester.tap(find.widgetWithText(FilledButton, 'Save weight'));
+    await tester.pumpAndSettle();
+
+    // New BMR for 75 kg male -> 1730 * 1.55 = 2681.5 -> 2,682 kcal.
+    expect(find.text('2,682'), findsOneWidget);
+    expect(find.text('75.0'), findsOneWidget);
+    expect(find.text('Check-in due'), findsNothing);
+
+    // Verify persistence across app restart.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+    await pumpApp(tester);
+    await tester.tap(find.byIcon(Icons.person_outline_rounded));
+    await tester.pumpAndSettle();
+    expect(find.text('2,682'), findsOneWidget);
+    expect(find.text('75.0'), findsOneWidget);
+  });
+
+  testWidgets('Upgrades: Scanner shows animated scan beam while Nouri analyzes',
+      (tester) async {
+    await configurePhone(tester);
+    final completer = Completer<http.Response>();
+    final mockClient = MockClient((_) => completer.future);
+    final service = ScannerService(
+      endpoint: 'https://scanner.example.test/api/analyze',
+      accessToken: 'tok',
+      client: mockClient,
+    );
+    addTearDown(service.dispose);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: Scaffold(
+          body: ScannerPage(
+            onAdd: (_) {},
+            scannerService: service,
+            initialPhotoBytes: Uint8List.fromList(_samplePng),
+            initialPhotoName: 'chicken.png',
+            initialPhotoMime: 'image/png',
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Scan with Nouri'));
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(find.text('Nouri scanning'), findsOneWidget);
+    expect(find.text('Estimating food and portion…'), findsOneWidget);
+
+    completer.complete(
+      http.Response(
+        jsonEncode({
+          'food_detected': true,
+          'items': [
+            {
+              'food_name': 'Banana',
+              'confidence': 0.9,
+              'portion_guess_g': 118,
+              'portion_low_g': 95,
+              'portion_high_g': 142,
+              'is_packaged': false,
+              'nutrition_per_100g': {
+                'calories_kcal': 89,
+                'protein_g': 1.1,
+                'carbs_g': 22.8,
+                'fat_g': 0.3,
+              },
+            },
+          ],
+          'clarification': '',
+        }),
+        200,
+        headers: {'content-type': 'application/json'},
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Nouri scanning'), findsNothing);
+    expect(find.text('About 118 g'), findsWidgets);
   });
 }

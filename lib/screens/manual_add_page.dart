@@ -4,6 +4,7 @@ import '../catalog.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../ui/common.dart';
+import '../ui/portion_guide.dart';
 import 'food_picker_page.dart';
 
 enum ManualEntryMode { catalog, custom }
@@ -24,6 +25,7 @@ class ManualEntryForm extends StatefulWidget {
     this.onMealChanged,
     this.catalog,
     this.customFoods = const [],
+    this.recentFoods = const [],
     this.initialFood,
     this.initialMode = ManualEntryMode.catalog,
     this.initialCustomName = '',
@@ -38,6 +40,7 @@ class ManualEntryForm extends StatefulWidget {
   final ValueChanged<String>? onMealChanged;
   final FoodCatalog? catalog;
   final List<Food> customFoods;
+  final List<Food> recentFoods;
   final Food? initialFood;
   final ManualEntryMode initialMode;
   final String initialCustomName;
@@ -149,6 +152,7 @@ class ManualEntryFormState extends State<ManualEntryForm> {
         builder: (_) => FoodPickerPage(
           catalog: widget.catalog,
           customFoods: widget.customFoods,
+          recentFoods: widget.recentFoods,
           selected: selectedFood,
           allowEnterFromLabel: true,
         ),
@@ -448,13 +452,27 @@ class ManualEntryFormState extends State<ManualEntryForm> {
             ),
           ],
           const SizedBox(height: 16),
-          const Text(
-            'Amount eaten',
-            style: TextStyle(
-              color: AppColors.ink,
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-            ),
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'Amount eaten',
+                  style: TextStyle(
+                    color: AppColors.ink,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              PortionGuideButton(
+                onTap: () => showPortionGuide(
+                  context,
+                  unit: unit,
+                  onPickGrams: (g) =>
+                      setState(() => amount.text = unit.formatGrams(g)),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 6),
           PortionUnitFields(
@@ -488,29 +506,12 @@ class ManualEntryFormState extends State<ManualEntryForm> {
           ),
           if (servingHint != null && servingHint > 0) ...[
             const SizedBox(height: 8),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                ActionChip(
-                  onPressed: () => setState(
-                    () => amount.text = unit.formatGrams(servingHint),
-                  ),
-                  label: Text(
-                    servingLabel.isEmpty
-                        ? '1 serving (${unit.formatGrams(servingHint)} ${unit.symbol})'
-                        : '$servingLabel (${unit.formatGrams(servingHint)} ${unit.symbol})',
-                  ),
-                  labelStyle: const TextStyle(
-                    color: AppColors.deepGreen,
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  backgroundColor: AppColors.lime,
-                  side: const BorderSide(color: AppColors.green),
-                  visualDensity: VisualDensity.compact,
-                ),
-              ],
+            ServingMultiplierChips(
+              servingGrams: servingHint,
+              servingLabel: servingLabel,
+              unit: unit,
+              onSelectGrams: (g) =>
+                  setState(() => amount.text = unit.formatGrams(g)),
             ),
           ],
           const SizedBox(height: 12),

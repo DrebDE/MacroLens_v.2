@@ -307,6 +307,30 @@ class MealEntry {
   }
 }
 
+/// One on-device weight check-in entry for tracking monthly progress.
+class WeightCheckIn {
+  const WeightCheckIn({required this.date, required this.kg});
+
+  final DateTime date;
+  final double kg;
+
+  Map<String, Object?> toJson() => {
+        'date': date.toIso8601String(),
+        'kg': kg,
+      };
+
+  static WeightCheckIn? fromJson(Object? raw) {
+    if (raw is! Map) return null;
+    final rawDate = raw['date'];
+    final date = rawDate is String ? DateTime.tryParse(rawDate) : null;
+    final kg = (raw['kg'] as num?)?.toDouble();
+    if (date == null || kg == null || !kg.isFinite || kg < 30 || kg > 350) {
+      return null;
+    }
+    return WeightCheckIn(date: date, kg: kg);
+  }
+}
+
 /// Profile data and the adult daily nutrition target calculation.
 ///
 /// Calculated targets are hidden for users under 18.
@@ -319,6 +343,9 @@ class HealthProfile {
   double weight = 0;
   double activity = 1.2;
   double? goalWeight;
+  List<WeightCheckIn> weightHistory = <WeightCheckIn>[];
+
+  static const _maxWeightHistory = 36;
 
   static const goals = <String>[
     'Lose weight',
@@ -380,6 +407,44 @@ class HealthProfile {
         _ => 'Very active',
       };
 
+  DateTime? get lastWeightCheckIn =>
+      weightHistory.isEmpty ? null : weightHistory.last.date;
+
+  /// True when a monthly weight check-in is recommended (30+ days since last).
+  bool weightCheckInDue({DateTime? now}) {
+    final last = lastWeightCheckIn;
+    if (last == null) return false;
+    final today = now ?? DateTime.now();
+    return today.difference(last).inDays >= 30;
+  }
+
+  /// Records a weight measurement for [at] (merging same-day updates) and
+  /// updates [weight] so daily calorie targets recalculate immediately.
+  void recordWeight(double newKg, {DateTime? at}) {
+    if (!newKg.isFinite || newKg < 30 || newKg > 350) return;
+    weight = newKg;
+    final when = at ?? DateTime.now();
+    final day = DateTime(when.year, when.month, when.day);
+    final updated = List<WeightCheckIn>.from(weightHistory);
+    final existingIdx = updated.indexWhere(
+      (item) =>
+          item.date.year == day.year &&
+          item.date.month == day.month &&
+          item.date.day == day.day,
+    );
+    final checkIn = WeightCheckIn(date: day, kg: newKg);
+    if (existingIdx >= 0) {
+      updated[existingIdx] = checkIn;
+    } else {
+      updated.add(checkIn);
+    }
+    updated.sort((a, b) => a.date.compareTo(b.date));
+    if (updated.length > _maxWeightHistory) {
+      updated.removeRange(0, updated.length - _maxWeightHistory);
+    }
+    weightHistory = updated;
+  }
+
   HealthProfile clone() => HealthProfile()
     ..name = name
     ..formulaSetting = formulaSetting
@@ -388,7 +453,8 @@ class HealthProfile {
     ..height = height
     ..weight = weight
     ..activity = activity
-    ..goalWeight = goalWeight;
+    ..goalWeight = goalWeight
+    ..weightHistory = List<WeightCheckIn>.from(weightHistory);
 
   void copyFrom(HealthProfile other) {
     name = other.name;
@@ -399,6 +465,7 @@ class HealthProfile {
     weight = other.weight;
     activity = other.activity;
     goalWeight = other.goalWeight;
+    weightHistory = List<WeightCheckIn>.from(other.weightHistory);
   }
 
   Map<String, Object?> toJson() => {
@@ -410,6 +477,7 @@ class HealthProfile {
         'activity': activity,
         'goal': goal,
         'goalWeight': goalWeight,
+        'weightHistory': weightHistory.map((w) => w.toJson()).toList(),
       };
 
   void restore(Map<String, dynamic> data) {
@@ -437,6 +505,20 @@ class HealthProfile {
             savedGoalWeight <= 350
         ? savedGoalWeight
         : null;
+
+    final rawHistory = data['weightHistory'];
+    if (rawHistory is List) {
+      final parsed = rawHistory
+          .map(WeightCheckIn.fromJson)
+          .whereType<WeightCheckIn>()
+          .toList()
+        ..sort((a, b) => a.date.compareTo(b.date));
+      weightHistory = parsed.length > _maxWeightHistory
+          ? parsed.sublist(parsed.length - _maxWeightHistory)
+          : parsed;
+    } else {
+      weightHistory = <WeightCheckIn>[];
+    }
   }
 
   static double? _readDouble(Object? value) {
