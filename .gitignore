@@ -1,0 +1,61 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+/coverage/
+/android/local.properties
+
+# Local secrets and environment configuration
+.env
+.env.*
+!.env.example
+private_config.json
+
+# Python backend environment and generated files
+backend/.venv/
+backend/venv/
+**/__pycache__/
+*.py[cod]
+
+# Gradle and IDE state
+.gradle/
+android/.gradle/
+.vscode/.browse.c_cpp.db*
+.vscode/settings.json
+
+# Symbolication / Obfuscation related
+app.*.symbols
+app.*.map.json
+
+# Android Studio build artifacts
+/android/app/debug
+/android/app/profile
+/android/app/release
+**/build/
+
+# Widget Preview related
+.widget_preview/
