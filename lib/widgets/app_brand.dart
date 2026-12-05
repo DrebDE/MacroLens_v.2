@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
+import 'macrolens_logo.dart';
 
 /// Top brand header bar displaying the MacroLens emblem and title.
 class AppBrand extends StatelessWidget {
@@ -11,19 +12,7 @@ class AppBrand extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
         children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: AppColors.ink,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: const Icon(
-              Icons.center_focus_strong_rounded,
-              color: Colors.white,
-              size: 22,
-            ),
-          ),
+          const MacroLensLogo(size: 38, borderRadius: 11),
           const SizedBox(width: 9),
           const Expanded(
             child: Text(

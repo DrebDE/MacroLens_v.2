@@ -25,3 +25,5 @@ flutter:
   uses-material-design: true
   assets:
     - assets/food_database.json
+    - assets/images/macrolens_icon.png
+    - assets/images/macrolens_logo.png

@@ -4,6 +4,7 @@ import '../models/legal_section.dart';
 import '../theme/app_colors.dart';
 import '../utils/validators.dart';
 import '../widgets/auth_widgets.dart';
+import '../widgets/macrolens_logo.dart';
 import 'forgot_password_screen.dart';
 import 'legal_screen.dart';
 
@@ -76,23 +77,15 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Row(
+                      const Row(
                         children: [
-                          Container(
-                            width: 48,
-                            height: 48,
-                            decoration: BoxDecoration(
-                              color: AppColors.green,
-                              borderRadius: BorderRadius.circular(15),
-                            ),
-                            child: const Icon(
-                              Icons.center_focus_strong_rounded,
-                              color: Colors.white,
-                              size: 26,
-                            ),
+                          MacroLensLogo(
+                            size: 48,
+                            borderRadius: 14,
+                            showShadow: true,
                           ),
-                          const SizedBox(width: 10),
-                          const Expanded(
+                          SizedBox(width: 12),
+                          Expanded(
                             child: Text(
                               'MacroLens',
                               style: TextStyle(

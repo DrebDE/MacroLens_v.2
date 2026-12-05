@@ -8,6 +8,7 @@ import '../services/local_store.dart';
 import '../services/scanner_service.dart';
 import '../theme/app_colors.dart';
 import '../utils/date_utils.dart';
+import '../widgets/macrolens_logo.dart';
 import 'edit_entry_screen.dart';
 import 'food_log_screen.dart';
 import 'login_screen.dart';
@@ -393,12 +394,12 @@ class _LoadingScreen extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                Icons.center_focus_strong_rounded,
-                color: AppColors.green,
-                size: 44,
+              MacroLensLogo(
+                size: 72,
+                borderRadius: 20,
+                showShadow: true,
               ),
-              SizedBox(height: 12),
+              SizedBox(height: 14),
               Text(
                 'MacroLens',
                 style: TextStyle(
