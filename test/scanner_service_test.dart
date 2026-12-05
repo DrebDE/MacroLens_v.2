@@ -4,8 +4,11 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:macrolens/models.dart';
-import 'package:macrolens/scanner_service.dart';
+import 'package:macrolens/models/food.dart';
+import 'package:macrolens/models/scan_estimate.dart';
+import 'package:macrolens/services/image_preparer.dart';
+import 'package:macrolens/services/scanner_response_parser.dart';
+import 'package:macrolens/services/scanner_service.dart';
 
 final pngBytes = Uint8List.fromList(<int>[
   0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,

@@ -1,5 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:macrolens/models.dart';
+import 'package:macrolens/models/food.dart';
+import 'package:macrolens/models/health_profile.dart';
+import 'package:macrolens/models/meal_entry.dart';
+import 'package:macrolens/models/portion_unit.dart';
 
 void main() {
   group('MealEntry nutrition scaling', () {

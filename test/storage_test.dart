@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:macrolens/models.dart';
-import 'package:macrolens/storage.dart';
+import 'package:macrolens/models/food.dart';
+import 'package:macrolens/models/health_profile.dart';
+import 'package:macrolens/models/meal_entry.dart';
+import 'package:macrolens/services/local_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

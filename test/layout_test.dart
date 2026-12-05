@@ -2,23 +2,27 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:macrolens/catalog.dart';
+import 'package:macrolens/data/core_foods.dart';
 import 'package:macrolens/main.dart';
-import 'package:macrolens/models.dart';
-import 'package:macrolens/scanner_service.dart';
-import 'package:macrolens/screens/edit_entry_page.dart';
-import 'package:macrolens/screens/food_log_page.dart';
-import 'package:macrolens/screens/food_picker_page.dart';
-import 'package:macrolens/screens/forgot_password_page.dart';
-import 'package:macrolens/screens/legal_page.dart';
-import 'package:macrolens/screens/login_page.dart';
-import 'package:macrolens/screens/manual_add_page.dart';
-import 'package:macrolens/screens/profile_page.dart';
-import 'package:macrolens/screens/scanner_page.dart';
-import 'package:macrolens/screens/today_page.dart';
-import 'package:macrolens/storage.dart';
-import 'package:macrolens/theme.dart';
-import 'package:macrolens/ui/portion_guide.dart';
+import 'package:macrolens/models/food.dart';
+import 'package:macrolens/models/health_profile.dart';
+import 'package:macrolens/models/legal_section.dart';
+import 'package:macrolens/models/meal_entry.dart';
+import 'package:macrolens/models/scan_estimate.dart';
+import 'package:macrolens/screens/edit_entry_screen.dart';
+import 'package:macrolens/screens/food_log_screen.dart';
+import 'package:macrolens/screens/food_picker_screen.dart';
+import 'package:macrolens/screens/forgot_password_screen.dart';
+import 'package:macrolens/screens/legal_screen.dart';
+import 'package:macrolens/screens/login_screen.dart';
+import 'package:macrolens/screens/manual_add_screen.dart';
+import 'package:macrolens/screens/profile_editor_screen.dart';
+import 'package:macrolens/screens/profile_screen.dart';
+import 'package:macrolens/screens/scanner_screen.dart';
+import 'package:macrolens/screens/today_screen.dart';
+import 'package:macrolens/services/local_store.dart';
+import 'package:macrolens/theme/app_theme.dart';
+import 'package:macrolens/widgets/portion_guide_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 HealthProfile adultProfile() => HealthProfile()
@@ -123,7 +127,7 @@ void main() {
       (tester) async {
     await pumpSurface(
       tester,
-      TodayPage(
+      TodayScreen(
         day: DateTime.now(),
         entries: sampleEntries(),
         profile: adultProfile(),
@@ -141,7 +145,7 @@ void main() {
       (tester) async {
     await pumpSurface(
       tester,
-      FoodLogPage(
+      FoodLogScreen(
         day: DateTime.now(),
         entries: sampleEntries(),
         profile: adultProfile(),
@@ -157,7 +161,7 @@ void main() {
   testWidgets('Profile fits narrow phone at enlarged text', (tester) async {
     await pumpSurface(
       tester,
-      ProfilePage(
+      ProfileScreen(
         profile: adultProfile(),
         onSaved: (_) async {},
         onSignOut: () {},
@@ -171,7 +175,7 @@ void main() {
   testWidgets('Under-18 profile fits without target cards', (tester) async {
     await pumpSurface(
       tester,
-      ProfilePage(
+      ProfileScreen(
         profile: teenProfile(),
         onSaved: (_) async {},
         onSignOut: () {},
@@ -206,7 +210,7 @@ void main() {
     );
     await pumpSurface(
       tester,
-      ScannerPage(
+      ScannerScreen(
         onAdd: (_) {},
         initialEstimate: estimate,
         initialFood: coreCatalog[1],
@@ -245,7 +249,7 @@ void main() {
       (tester) async {
     await pumpSurface(
       tester,
-      ManualAddPage(day: DateTime.now(), initialMeal: 'Lunch'),
+      ManualAddScreen(day: DateTime.now(), initialMeal: 'Lunch'),
       pageIsScaffold: true,
     );
     await scrollToBottom(tester);
@@ -257,7 +261,7 @@ void main() {
 
     await pumpSurface(
       tester,
-      EditEntryPage(entry: sampleEntries().first),
+      EditEntryScreen(entry: sampleEntries().first),
       pageIsScaffold: true,
     );
     await scrollToBottom(tester);
@@ -267,7 +271,7 @@ void main() {
       (tester) async {
     await pumpSurface(
       tester,
-      FoodPickerPage(
+      FoodPickerScreen(
         aiEstimate: const Food(
           'Nouri mixed dish estimate',
           150,
@@ -284,28 +288,28 @@ void main() {
 
     await pumpSurface(
       tester,
-      ProfileEditorPage(profile: adultProfile(), onSave: (_) async {}),
+      ProfileEditorScreen(profile: adultProfile(), onSave: (_) async {}),
       pageIsScaffold: true,
     );
     await scrollToBottom(tester);
 
     await pumpSurface(
       tester,
-      LoginPage(onContinue: (_) async {}),
+      LoginScreen(onContinue: (_) async {}),
       pageIsScaffold: true,
     );
     await scrollToBottom(tester);
 
     await pumpSurface(
       tester,
-      const ForgotPasswordPage(),
+      const ForgotPasswordScreen(),
       pageIsScaffold: true,
     );
     await scrollToBottom(tester);
 
     await pumpSurface(
       tester,
-      const LegalPage(kind: LegalKind.privacy),
+      const LegalScreen(kind: LegalKind.privacy),
       pageIsScaffold: true,
     );
     await scrollToBottom(tester);

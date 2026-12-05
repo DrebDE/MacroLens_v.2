@@ -7,11 +7,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:macrolens/main.dart';
-import 'package:macrolens/models.dart';
-import 'package:macrolens/scanner_service.dart';
-import 'package:macrolens/screens/scanner_page.dart';
-import 'package:macrolens/storage.dart';
-import 'package:macrolens/theme.dart';
+import 'package:macrolens/models/food.dart';
+import 'package:macrolens/models/health_profile.dart';
+import 'package:macrolens/models/meal_entry.dart';
+import 'package:macrolens/screens/scanner_screen.dart';
+import 'package:macrolens/services/local_store.dart';
+import 'package:macrolens/services/scanner_service.dart';
+import 'package:macrolens/theme/app_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 final _samplePng = base64Decode(
@@ -187,7 +189,7 @@ void main() {
       MaterialApp(
         theme: buildAppTheme(),
         home: Scaffold(
-          body: ScannerPage(
+          body: ScannerScreen(
             onAdd: savedEntries.add,
             scannerService: service,
             initialPhotoBytes: Uint8List.fromList(_samplePng),
@@ -271,7 +273,7 @@ void main() {
       MaterialApp(
         theme: buildAppTheme(),
         home: Scaffold(
-          body: ScannerPage(
+          body: ScannerScreen(
             onAdd: savedEntries.add,
             scannerService: service,
             initialPhotoBytes: Uint8List.fromList(_samplePng),
@@ -658,7 +660,7 @@ void main() {
       MaterialApp(
         theme: buildAppTheme(),
         home: Scaffold(
-          body: ScannerPage(
+          body: ScannerScreen(
             onAdd: (_) {},
             scannerService: service,
             initialPhotoBytes: Uint8List.fromList(_samplePng),

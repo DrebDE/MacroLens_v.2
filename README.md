@@ -21,6 +21,22 @@ You can photograph a meal (or pick one from the gallery) for Nouri to estimate, 
 - **Offline Food Library, Recent Foods & Custom Label Entry**: Bundled `assets/food_database.json` (240+ foods with USDA/typical composition values and Filipino & international dishes), a **Recently logged** shortcut strip at the top of `Choose food`, one-tap **serving multiplier chips** (`½×`, `1×`, `1½×`, `2×`), an offline **Portion guide** with everyday hand references, and offline custom-food creation from package labels ("nutrition per serving" converted automatically to the amount eaten).
 - **3-Second Auto-Dismissing Confirmation + Undo**: Logging food shows **"Food logged"** with an **Undo** action that automatically disappears after 3 seconds without swiping (and supports horizontal swipe dismissal). Undo removes only the exact entry just saved and immediately updates totals.
 
+## Flutter Project Structure (Separation of Concerns)
+
+`lib/main.dart` is kept intentionally minimal—only launching `MaterialApp` with the app theme and `AppShellScreen`. All domain models, static data, services, utilities, screens, and reusable widgets live in dedicated folders:
+
+```text
+lib/
+├── main.dart               # App entry point only (runApp + MaterialApp)
+├── models/                 # One data model per file (Food, MealEntry, HealthProfile, PortionUnit, WeightCheckIn, ScanEstimate, PortionCue, LocalData, LegalSection)
+├── data/                   # Static datasets & bundled catalog loader (core_foods, food_catalog, portion_cues, legal_content)
+├── services/               # Persistence, config & hosted Nouri scanner API (local_store, app_config, image_preparer, scanner_response_parser, scanner_service)
+├── theme/                  # Color tokens and Material 3 ThemeData (app_colors, app_theme)
+├── utils/                  # Pure date, number formatting, and validation helpers (date_utils, format_utils, validators)
+├── screens/                # One screen per file (app_shell, login, forgot_password, legal, today, scanner, food_log, profile, profile_editor, manual_add, edit_entry, food_picker)
+└── widgets/                # Focused reusable UI components (calorie_ring, macro_progress, meal_section, week_strip, month_calendar, photo_preview_card, scan_review_card, weight_check_in_card, manual_entry_form, portion_guide_sheet, ...)
+```
+
 ## Open in VS Code & Run on Your Android Phone (Windows PowerShell)
 
 ### Prerequisites

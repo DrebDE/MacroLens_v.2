@@ -1,8 +1,9 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:macrolens/catalog.dart';
-import 'package:macrolens/models.dart';
+import 'package:macrolens/data/core_foods.dart';
+import 'package:macrolens/data/food_catalog.dart';
+import 'package:macrolens/models/food.dart';
 
 void main() {
   late FoodCatalog fullCatalog;
