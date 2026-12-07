@@ -164,7 +164,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
     try {
       final file = await picker.pickImage(
         source: source,
-        imageQuality: 84,
+        imageQuality: 90,
         maxWidth: 1600,
         maxHeight: 1600,
       );
@@ -250,7 +250,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
       );
     } catch (_) {
       _setError(
-        'Nouri could not complete the scan. Check your connection and try again, or add the food manually.',
+        'Could not complete the scan. Check your connection and try again, or add the food manually.',
         retryable: true,
         kind: ScannerErrorKind.network,
       );
@@ -317,7 +317,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
     final food = selectedFood;
     final amountGrams = enteredGrams();
     if (food == null) {
-      _snack('Choose a catalog food or Nouri’s estimate.');
+      _snack('Choose a food to continue.');
       return;
     }
     if (amountGrams == null) {
@@ -390,8 +390,8 @@ class _ScannerScreenState extends State<ScannerScreen> {
         const SizedBox(height: 4),
         Text(
           manualMode
-              ? 'Choose from the offline food catalog or enter nutrition from a package label.'
-              : 'Take a photo or choose one. Nouri will estimate the food and portion.',
+              ? 'Search the food database or enter nutrition from a package label.'
+              : 'Take a photo or choose one from your gallery to log your meal.',
           style: const TextStyle(
             color: AppColors.muted,
             fontSize: 12,
@@ -421,7 +421,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
                       child: TextButton.icon(
                         onPressed: () => setState(() => manualMode = false),
                         icon: const Icon(Icons.camera_alt_outlined, size: 18),
-                        label: const Text('Back to Nouri photo scan'),
+                        label: const Text('Back to photo scan'),
                         style: TextButton.styleFrom(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 6,
@@ -450,11 +450,6 @@ class _ScannerScreenState extends State<ScannerScreen> {
                   key: const ValueKey<String>('scan-mode'),
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const InfoNote(
-                      icon: Icons.restaurant_outlined,
-                      text: 'Nouri scans food and drinks only.',
-                    ),
-                    const SizedBox(height: 14),
                     PhotoPreviewCard(bytes: photoBytes, scanning: busy),
                     const SizedBox(height: 10),
                     Row(
@@ -516,9 +511,12 @@ class _ScannerScreenState extends State<ScannerScreen> {
                                   color: Colors.white,
                                 ),
                               )
-                            : const Icon(Icons.auto_awesome_rounded, size: 19),
+                            : const Icon(
+                                Icons.center_focus_strong_rounded,
+                                size: 19,
+                              ),
                         label: Text(
-                          busy ? 'Nouri is looking…' : 'Scan with Nouri',
+                          busy ? 'Scanning…' : 'Scan meal',
                         ),
                       ),
                     ),
@@ -537,8 +535,8 @@ class _ScannerScreenState extends State<ScannerScreen> {
                             Expanded(
                               child: Text(
                                 slow
-                                    ? 'The free scanner can take up to a minute to wake up. Nouri is still working on this photo.'
-                                    : 'Nouri is analyzing the photo. This can take a moment if the scanner was asleep.',
+                                    ? 'Still analyzing — this may take a few extra seconds.'
+                                    : 'Analyzing your meal…',
                                 style: const TextStyle(
                                   color: AppColors.muted,
                                   fontSize: 11,

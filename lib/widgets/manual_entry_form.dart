@@ -446,7 +446,7 @@ class ManualEntryFormState extends State<ManualEntryForm> {
             ),
             const SizedBox(height: 6),
             const Text(
-              'Enter the values from the package label for one serving. MacroLens calculates the portion you ate automatically.',
+              'Enter values for one serving from the package label.',
               style: TextStyle(
                 color: AppColors.muted,
                 fontSize: 10.5,
@@ -625,7 +625,7 @@ class ManualEntryFormState extends State<ManualEntryForm> {
             const InfoNote(
               icon: Icons.calculate_outlined,
               text:
-                  'Fill in the food name, serving size, and all four nutrition values to preview the amount eaten.',
+                  'Enter food name, serving size, and nutrition values to preview.',
             ),
             const SizedBox(height: 12),
           ],
@@ -709,7 +709,7 @@ class _CatalogChoice extends StatelessWidget {
                           const SizedBox(height: 3),
                           Text(
                             food == null
-                                ? 'Search the local food catalog'
+                                ? 'Search the food database'
                                 : '${formatWhole(food!.kcal100)} kcal · P ${formatDecimal(food!.protein100)} · C ${formatDecimal(food!.carbs100)} · F ${formatDecimal(food!.fat100)} g per 100 g',
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,

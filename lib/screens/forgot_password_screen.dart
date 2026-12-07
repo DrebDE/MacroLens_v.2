@@ -79,12 +79,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     child: const Text('Continue'),
                   ),
                 ),
-                const SizedBox(height: 14),
-                const InfoNote(
-                  icon: Icons.info_outline_rounded,
-                  text:
-                      'MacroLens uses a device-local demo login with no account server. It cannot send a reset email or recover a password.',
-                ),
               ] else ...[
                 SectionCard(
                   color: AppColors.paleGreen,
@@ -101,7 +95,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                           SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'Local demo mode',
+                              'Local account access',
                               style: TextStyle(
                                 color: AppColors.ink,
                                 fontSize: 15,
@@ -113,7 +107,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                       ),
                       const SizedBox(height: 8),
                       const Text(
-                        'No reset email was sent, and no password is stored on this phone or on a server. Return to sign in and enter any valid email with a password of at least 8 characters to continue.',
+                        'No reset email was sent because MacroLens stores your account locally on this device. Return to sign in with your email and any password of at least 8 characters.',
                         style: TextStyle(
                           color: AppColors.muted,
                           fontSize: 12,

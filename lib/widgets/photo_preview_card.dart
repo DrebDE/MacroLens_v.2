@@ -52,7 +52,7 @@ class PhotoPreviewCard extends StatelessWidget {
                       ),
                       SizedBox(height: 3),
                       Text(
-                        'One food or one mixed dish per scan',
+                        'Center your meal in clear lighting',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: AppColors.muted,
@@ -82,7 +82,7 @@ class PhotoPreviewCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
-                        scanning ? 'Nouri scanning' : 'Selected photo',
+                        scanning ? 'Scanning' : 'Photo ready',
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 9.5,
@@ -199,13 +199,13 @@ class _ScanBeamOverlayState extends State<ScanBeamOverlay>
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
-                          Icons.auto_awesome_rounded,
+                          Icons.center_focus_strong_rounded,
                           color: AppColors.lime,
                           size: 13,
                         ),
                         SizedBox(width: 5),
                         Text(
-                          'Estimating food and portion…',
+                          'Analyzing meal…',
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 10.5,

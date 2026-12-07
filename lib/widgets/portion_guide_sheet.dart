@@ -171,8 +171,7 @@ Future<void> showPortionGuide(
                 const SizedBox(height: 4),
                 const InfoNote(
                   icon: Icons.info_outline_rounded,
-                  text:
-                      'Hand sizes and recipes vary. Tap any cue to fill it in as a starting point, then adjust to match your meal.',
+                  text: 'Tap any guide to fill it in, then adjust to match your meal.',
                 ),
               ],
             ),

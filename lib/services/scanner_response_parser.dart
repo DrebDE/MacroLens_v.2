@@ -7,13 +7,13 @@ import '../models/portion_unit.dart';
 import '../models/scan_estimate.dart';
 
 const foodOnlyMessage =
-    'Nouri scans food and drinks only. Try a clear photo of your meal or add the food manually.';
+    'No food or drink was detected in this photo. Take a clear photo of your meal or add it manually.';
 const unclearPhotoMessage =
-    'That photo isn’t clear enough to identify the food. Try a clearer, well-lit photo or add the food manually.';
+    'This photo is too blurry or dark to identify clearly. Retake in good lighting or add the food manually.';
 const packagedFoodMessage =
-    'This looks like packaged food, and Nouri can’t verify the exact product or serving from the photo. Enter the nutrition from the package label instead.';
+    'Packaged food detected. For exact macros, enter the nutrition directly from the package label.';
 const invalidScanMessage =
-    'Nouri returned an estimate the app could not use. Try another photo or add the food manually.';
+    'Could not read the scan result cleanly. Try another photo or add the food manually.';
 
 /// Cleans and truncates untrusted error detail strings from the backend.
 String? safeScannerDetail(String value) {
@@ -106,21 +106,32 @@ ScanEstimate parseScanResponse(String body) {
       rawLow > rawGuess ||
       rawGuess > rawHigh) {
     throw const ScannerException(
-      'Nouri returned a portion estimate the app could not use. Try another photo or add the food manually.',
+      'Could not read a valid portion from this scan. Try another photo or add the food manually.',
     );
   }
 
+  final cappedConfidence = math.min(.98, confidence);
   final guess =
       math.min(maxPortionGrams, math.max(1, rawGuess.round())).toDouble();
-  // A photo is not a scale. Keep a visible low/high range even if a provider
-  // returns an unrealistically tight bound.
-  var low = math.min(rawLow, math.max(1, guess * .8)).floorToDouble();
-  var high =
-      math.max(rawHigh, math.min(maxPortionGrams, guess * 1.2)).ceilToDouble();
-  low = math.min(maxPortionGrams, math.max(1, low)).toDouble();
-  high = math.min(maxPortionGrams, math.max(1, high)).toDouble();
-  if (low >= guess) low = math.max(1, guess - 1);
-  if (high <= guess) high = math.min(maxPortionGrams, guess + 1);
+
+  // Keep a tight, calibrated precision band (+/-5% floor; tighten sloppy
+  // spreads to +/-10% when identification confidence is high).
+  double low = math.min(rawLow, math.max(1.0, guess * .95));
+  double high = math.max(rawHigh, math.min(maxPortionGrams, guess * 1.05));
+  if (cappedConfidence >= .80) {
+    low = math.max(low, math.max(1.0, guess * .90));
+    high = math.min(high, math.min(maxPortionGrams, guess * 1.10));
+  }
+  low = math.min(
+    maxPortionGrams,
+    math.max(1.0, ((low * 1e6).round() / 1e6).floorToDouble()),
+  );
+  high = math.min(
+    maxPortionGrams,
+    math.max(1.0, ((high * 1e6).round() / 1e6).ceilToDouble()),
+  );
+  if (low >= guess) low = math.max(1.0, guess - 1.0);
+  if (high <= guess) high = math.min(maxPortionGrams, guess + 1.0);
   if (!(low <= guess && guess <= high)) {
     throw const ScannerException(invalidScanMessage);
   }
@@ -144,7 +155,7 @@ ScanEstimate parseScanResponse(String body) {
         fat: fat,
       )) {
     throw const ScannerException(
-      'Nouri returned nutrition values that do not look right. Try another photo or add the food manually.',
+      'Could not verify nutrition values for this scan. Try another photo or add the food manually.',
     );
   }
 
@@ -160,7 +171,7 @@ ScanEstimate parseScanResponse(String body) {
   );
   return ScanEstimate(
     foodName: foodName,
-    confidence: math.min(.95, confidence),
+    confidence: cappedConfidence,
     portionGuessG: guess,
     portionLowG: low,
     portionHighG: high,
@@ -169,8 +180,8 @@ ScanEstimate parseScanResponse(String body) {
   );
 }
 
-/// Prefers a suitable catalog match; falls back to Nouri's clearly labeled
-/// estimate when there is no suitable match.
+/// Prefers a suitable verified catalog match; falls back to the scan nutrition
+/// values when the dish is not in the database.
 Food preferredScanFood(
   ScanEstimate estimate, {
   FoodCatalog? catalog,
@@ -189,7 +200,7 @@ double? _number(Object? value) {
 String _cleanName(Object? value) {
   if (value is! String) {
     throw const ScannerException(
-      'Nouri did not return a usable food name. Try another photo or add the food manually.',
+      'Could not identify the food name. Try another photo or add the food manually.',
     );
   }
   final cleaned = value
@@ -198,7 +209,7 @@ String _cleanName(Object? value) {
       .trim();
   if (cleaned.isEmpty) {
     throw const ScannerException(
-      'Nouri did not return a usable food name. Try another photo or add the food manually.',
+      'Could not identify the food name. Try another photo or add the food manually.',
     );
   }
   return cleaned.length > 120 ? cleaned.substring(0, 120) : cleaned;

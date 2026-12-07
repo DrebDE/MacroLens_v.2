@@ -10,7 +10,7 @@ void showLegal(BuildContext context, LegalKind kind) {
   );
 }
 
-/// Displays the Terms of Service or Privacy Policy matching the actual app data flow.
+/// Displays the Terms of Service or Privacy Policy for MacroLens.
 class LegalScreen extends StatelessWidget {
   const LegalScreen({super.key, required this.kind});
 
@@ -37,14 +37,14 @@ class LegalScreen extends StatelessWidget {
           ),
           const SizedBox(height: 5),
           const Text(
-            'MacroLens v2 · Prototype notice · Updated November 2026',
+            'MacroLens v2 · Updated December 2026',
             style: TextStyle(color: AppColors.muted, fontSize: 11),
           ),
           const SizedBox(height: 12),
           Text(
             terms
-                ? 'These terms describe use of the MacroLens nutrition-tracking app. By continuing, you agree to use it for personal, informational meal tracking.'
-                : 'This notice explains what MacroLens stores on your device, what is sent when you scan a food photo with Nouri, and how you can remove your data.',
+                ? 'These terms cover your use of the MacroLens nutrition-tracking app.'
+                : 'This policy explains what MacroLens stores on your device, what is sent during a meal scan, and how you control your data.',
             style: const TextStyle(color: AppColors.ink, height: 1.55),
           ),
           const SizedBox(height: 14),
@@ -75,15 +75,6 @@ class LegalScreen extends StatelessWidget {
               ),
             ),
           ),
-          if (!terms)
-            const SelectableText(
-              deepSeekPolicyLinks,
-              style: TextStyle(
-                color: AppColors.green,
-                fontSize: 12,
-                height: 1.5,
-              ),
-            ),
         ],
       ),
     );

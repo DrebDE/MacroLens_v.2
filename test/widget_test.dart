@@ -201,14 +201,14 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Tap "Scan with Nouri". Must NOT auto-save.
-    await tester.tap(find.widgetWithText(FilledButton, 'Scan with Nouri'));
+    // Tap "Scan meal". Must NOT auto-save.
+    await tester.tap(find.widgetWithText(FilledButton, 'Scan meal'));
     await tester.pumpAndSettle();
     expect(savedEntries, isEmpty);
 
-    // Check plain-language estimate wording ("About 120 g") and all 4 macros.
-    expect(find.text('About 120 g'), findsWidgets);
-    expect(find.textContaining('95–150 g'), findsOneWidget);
+    // Check calibrated portion ("120 g"), tightened range (108–132 g), and all 4 macros.
+    expect(find.text('120 g'), findsWidgets);
+    expect(find.textContaining('108–132 g'), findsOneWidget);
     expect(find.text('Calories'), findsOneWidget);
     expect(find.text('Protein'), findsOneWidget);
     expect(find.text('Carbs'), findsOneWidget);
@@ -285,7 +285,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Scan with Nouri'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Scan meal'));
     await tester.pumpAndSettle();
 
     expect(savedEntries, isEmpty);
@@ -672,11 +672,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Scan with Nouri'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Scan meal'));
     await tester.pump(const Duration(milliseconds: 200));
 
-    expect(find.text('Nouri scanning'), findsOneWidget);
-    expect(find.text('Estimating food and portion…'), findsOneWidget);
+    expect(find.text('Scanning'), findsOneWidget);
+    expect(find.text('Analyzing meal…'), findsOneWidget);
 
     completer.complete(
       http.Response(
@@ -687,8 +687,8 @@ void main() {
               'food_name': 'Banana',
               'confidence': 0.9,
               'portion_guess_g': 118,
-              'portion_low_g': 95,
-              'portion_high_g': 142,
+              'portion_low_g': 112,
+              'portion_high_g': 124,
               'is_packaged': false,
               'nutrition_per_100g': {
                 'calories_kcal': 89,
@@ -706,7 +706,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Nouri scanning'), findsNothing);
-    expect(find.text('About 118 g'), findsWidgets);
+    expect(find.text('Scanning'), findsNothing);
+    expect(find.text('118 g'), findsWidgets);
   });
 }

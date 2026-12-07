@@ -182,8 +182,7 @@ class _FoodLogScreenState extends State<FoodLogScreen> {
           EmptyState(
             icon: Icons.restaurant_outlined,
             title: 'Nothing logged for this day',
-            message:
-                'Tap Add food to scan with Nouri or enter a meal manually.',
+            message: 'Tap Add food to scan a meal or log it manually.',
             actions: [
               FilledButton.icon(
                 onPressed: () => widget.onAddFood(widget.day),
@@ -324,16 +323,6 @@ class _FoodLogScreenState extends State<FoodLogScreen> {
                 ),
               ),
             ],
-          ),
-        ),
-        const SizedBox(height: 10),
-        const Text(
-          'Meal entries stay on this device. Tap an entry to edit it, remove it with ×, or clear all history in Profile.',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: AppColors.muted,
-            fontSize: 10,
-            height: 1.4,
           ),
         ),
       ],

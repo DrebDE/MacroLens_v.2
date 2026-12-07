@@ -4,7 +4,6 @@ import '../models/health_profile.dart';
 import '../theme/app_colors.dart';
 import '../utils/validators.dart';
 import '../widgets/portion_fields.dart';
-import '../widgets/section_card.dart';
 
 /// First-use onboarding and subsequent editing form for [HealthProfile].
 class ProfileEditorScreen extends StatefulWidget {
@@ -107,8 +106,8 @@ class _ProfileEditorScreenState extends State<ProfileEditorScreen> {
             children: [
               Text(
                 widget.isSetup
-                    ? 'A few details help MacroLens estimate your daily targets. Everything here stays on your device.'
-                    : 'Update your details and nutrition goal. Everything here stays on your device.',
+                    ? 'Enter your details to personalize your daily calorie and macro targets.'
+                    : 'Update your details and nutrition goals.',
                 style: const TextStyle(
                   color: AppColors.muted,
                   fontSize: 12.5,
@@ -273,7 +272,7 @@ class _ProfileEditorScreenState extends State<ProfileEditorScreen> {
                 initialValue: formulaSetting,
                 isExpanded: true,
                 decoration: const InputDecoration(
-                  labelText: 'Sex used for estimate',
+                  labelText: 'Sex',
                   prefixIcon: Icon(Icons.person_outline),
                 ),
                 items: HealthProfile.formulaSettings
@@ -290,19 +289,13 @@ class _ProfileEditorScreenState extends State<ProfileEditorScreen> {
               const Padding(
                 padding: EdgeInsets.only(top: 5, left: 12, right: 12),
                 child: Text(
-                  'Used only to estimate your daily calorie goal. Choose “Average” if you prefer not to use a sex-specific estimate.',
+                  'Used to calculate your daily calorie target.',
                   style: TextStyle(
                     color: AppColors.muted,
                     fontSize: 10.5,
                     height: 1.4,
                   ),
                 ),
-              ),
-              const SizedBox(height: 15),
-              const InfoNote(
-                icon: Icons.medical_information_outlined,
-                text:
-                    'Daily goals are rough estimates for adults 18 and older. They are not intended for pregnancy, breastfeeding, eating-disorder treatment, or medical nutrition plans. Goals are not estimated for users under 18.',
               ),
             ],
           ),

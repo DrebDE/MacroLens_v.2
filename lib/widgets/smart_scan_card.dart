@@ -42,7 +42,7 @@ class SmartScanCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'SMART SCAN',
+                        'MEAL SCANNER',
                         style: TextStyle(
                           color: AppColors.green,
                           fontSize: 9.5,
@@ -61,7 +61,7 @@ class SmartScanCard extends StatelessWidget {
                       ),
                       SizedBox(height: 2),
                       Text(
-                        'Scan a meal with Nouri',
+                        'Snap a photo to log calories & macros',
                         style: TextStyle(
                           color: AppColors.green,
                           fontSize: 11,

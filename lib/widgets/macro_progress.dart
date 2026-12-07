@@ -286,9 +286,9 @@ class SourceTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label = switch (source) {
-      FoodSource.aiEstimate => 'Nouri estimate',
+      FoodSource.aiEstimate => 'Scanned',
       FoodSource.custom => 'Custom',
-      FoodSource.catalog => 'Catalog',
+      FoodSource.catalog => 'Verified',
     };
     final background = switch (source) {
       FoodSource.aiEstimate => AppColors.lime,

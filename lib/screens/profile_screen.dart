@@ -78,7 +78,7 @@ class ProfileScreen extends StatelessWidget {
       builder: (dialogContext) => AlertDialog(
         title: const Text('Clear meal history?'),
         content: const Text(
-          'This deletes every meal entry saved on this device. Your profile and demo sign-in stay. This cannot be undone.',
+          'This deletes all saved meal entries on this device. Your profile stays intact. This cannot be undone.',
         ),
         actions: [
           TextButton(
@@ -101,7 +101,7 @@ class ProfileScreen extends StatelessWidget {
       builder: (dialogContext) => AlertDialog(
         title: const Text('Sign out of this device?'),
         content: const Text(
-          'Your profile and meal history stay on this device. You will return to the local demo sign-in screen.',
+          'Your profile and meal history stay saved on this device.',
         ),
         actions: [
           TextButton(
@@ -241,7 +241,7 @@ class ProfileScreen extends StatelessWidget {
               ),
               ProfileInfoRow(
                 icon: Icons.tune_rounded,
-                label: 'Sex used for estimate',
+                label: 'Sex',
                 value: profile.formulaSetting,
               ),
               const SizedBox(height: 4),
@@ -339,7 +339,7 @@ class ProfileScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 const Text(
-                  'A rough daily goal based on your profile. Update your details whenever things change.',
+                  'Based on your profile and activity level.',
                   style: TextStyle(
                     color: AppColors.lime,
                     fontSize: 10,
@@ -399,12 +399,6 @@ class ProfileScreen extends StatelessWidget {
         WeightCheckInCard(
           profile: profile,
           onUpdateWeight: () => _updateWeight(context),
-        ),
-        const SizedBox(height: 12),
-        const InfoNote(
-          icon: Icons.medical_information_outlined,
-          text:
-              'Daily goals are rough estimates for adults, not medical advice. They are not intended for pregnancy, breastfeeding, eating-disorder treatment, or medical nutrition plans. Talk to a qualified professional for personal goals.',
         ),
         const SizedBox(height: 16),
         const SectionHeading(title: 'About MacroLens'),
@@ -474,16 +468,6 @@ class ProfileScreen extends StatelessWidget {
           onPressed: () => _confirmSignOut(context),
           icon: const Icon(Icons.logout_rounded, size: 18),
           label: const Text('Sign out of this device'),
-        ),
-        const SizedBox(height: 12),
-        const Text(
-          'Profile details and meal history are stored on this device only. A scan sends only the selected photo to Nouri’s hosted scanner.',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: AppColors.muted,
-            fontSize: 10.5,
-            height: 1.45,
-          ),
         ),
       ],
     );

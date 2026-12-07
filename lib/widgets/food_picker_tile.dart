@@ -67,7 +67,7 @@ class FoodPickerTile extends StatelessWidget {
                   ),
                   child: Icon(
                     food.source == FoodSource.aiEstimate
-                        ? Icons.auto_awesome_rounded
+                        ? Icons.center_focus_strong_rounded
                         : Icons.restaurant_rounded,
                     color: AppColors.green,
                     size: 18,

@@ -240,7 +240,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(logBtn, findsOneWidget);
     expect(tester.getRect(logBtn).right, lessThanOrEqualTo(320));
-    expect(find.textContaining('About 120 g'), findsWidgets);
+    expect(find.textContaining('120 g'), findsWidgets);
     expect(find.textContaining('confidence'), findsNothing);
     expect(tester.takeException(), isNull);
   });

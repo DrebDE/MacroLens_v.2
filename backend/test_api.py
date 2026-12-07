@@ -115,7 +115,7 @@ class ScannerApiTests(unittest.TestCase):
         self.assertEqual(len(body["items"]), 1)
         item = body["items"][0]
         self.assertEqual(item["food_name"], "Grilled chicken breast")
-        self.assertEqual(item["confidence"], 0.95)
+        self.assertEqual(item["confidence"], 0.98)
         self.assertLess(item["portion_low_g"], item["portion_guess_g"])
         self.assertGreater(item["portion_high_g"], item["portion_guess_g"])
 
@@ -292,6 +292,7 @@ class VisionProviderTests(unittest.TestCase):
         self.assertEqual(captured["url"], "https://api.deepseek.com/chat/completions")
         self.assertEqual(body["model"], "deepseek-flash")
         self.assertEqual(body["response_format"], {"type": "json_object"})
+        self.assertEqual(body["temperature"], 0.0)
         self.assertGreater(body["max_tokens"], 0)
         self.assertEqual(body["messages"][0]["role"], "user")
         content = body["messages"][0]["content"]

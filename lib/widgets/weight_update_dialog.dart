@@ -44,7 +44,7 @@ class _WeightUpdateDialogState extends State<WeightUpdateDialog> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'Log a check-in to keep your weight history and daily targets up to date. Saved on this device only.',
+                  'Log a check-in to keep your weight history and daily targets up to date.',
                   style: TextStyle(
                     color: AppColors.muted,
                     fontSize: 12,

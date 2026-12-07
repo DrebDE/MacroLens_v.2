@@ -4,7 +4,6 @@ import '../data/food_catalog.dart';
 import '../models/food.dart';
 import '../theme/app_colors.dart';
 import '../widgets/food_picker_tile.dart';
-import '../widgets/section_card.dart';
 
 /// Returned by [FoodPickerScreen] when the user picks a food or chooses label entry.
 class FoodPickerResult {
@@ -177,7 +176,7 @@ class _FoodPickerScreenState extends State<FoodPickerScreen> {
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 22),
                     child: Text(
-                      'No catalog match found. Try a different search, use Nouri’s estimate, or enter nutrition from the package label.',
+                      'No match found. Try another search or enter nutrition from the package label.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: AppColors.muted,
@@ -197,12 +196,6 @@ class _FoodPickerScreenState extends State<FoodPickerScreen> {
                       ),
                     ),
                   ),
-                const SizedBox(height: 8),
-                const InfoNote(
-                  icon: Icons.straighten_rounded,
-                  text:
-                      'Catalog values are typical per-100-gram food composition values. Confirm the portion before logging.',
-                ),
               ],
             ),
           ),

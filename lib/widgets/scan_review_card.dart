@@ -122,9 +122,9 @@ class ScanReviewCard extends StatelessWidget {
     final guess = estimate.portionGuessG;
     final amount = amountGrams ?? 0;
     final sourceText = switch (selectedFood.source) {
-      FoodSource.aiEstimate => 'Estimated by Nouri (no catalog match)',
-      FoodSource.custom => 'Your custom food',
-      FoodSource.catalog => 'Matched from local food catalog',
+      FoodSource.aiEstimate => 'Photo scan',
+      FoodSource.custom => 'Custom food',
+      FoodSource.catalog => 'Verified food database',
     };
 
     return SectionCard(
@@ -179,16 +179,16 @@ class ScanReviewCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'About ${unit.formatGrams(guess)} ${unit.symbol}',
+                  '${unit.formatGrams(guess)} ${unit.symbol}',
                   style: const TextStyle(
                     color: AppColors.deepGreen,
-                    fontSize: 15,
+                    fontSize: 16,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Likely range: ${formatPortionRange(low, high, unit)}. Adjust to match what you ate.',
+                  'Range: ${formatPortionRange(low, high, unit)}',
                   style: const TextStyle(
                     color: AppColors.muted,
                     fontSize: 11,
@@ -243,13 +243,11 @@ class ScanReviewCard extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 3),
-                          Text(
-                            selectedFood.source == FoodSource.aiEstimate
-                                ? 'Search the catalog, enter from a label, or keep Nouri’s estimate.'
-                                : 'Search the catalog, enter from a label, or use Nouri’s estimate.',
+                          const Text(
+                            'Search the food database or enter from a label.',
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.muted,
                               fontSize: 10.5,
                               height: 1.35,
@@ -274,7 +272,7 @@ class ScanReviewCard extends StatelessWidget {
             children: [
               const Expanded(
                 child: Text(
-                  'Estimated portion',
+                  'Portion',
                   style: TextStyle(
                     color: AppColors.ink,
                     fontSize: 12,
@@ -306,16 +304,16 @@ class ScanReviewCard extends StatelessWidget {
             runSpacing: 6,
             children: [
               _PortionChip(
-                label: 'Low ${unit.formatGrams(low)} ${unit.symbol}',
+                label: '${unit.formatGrams(low)} ${unit.symbol}',
                 onTap: () => onQuickAmount(low),
               ),
               _PortionChip(
-                label: 'About ${unit.formatGrams(guess)} ${unit.symbol}',
+                label: '${unit.formatGrams(guess)} ${unit.symbol}',
                 onTap: () => onQuickAmount(guess),
                 emphasized: true,
               ),
               _PortionChip(
-                label: 'High ${unit.formatGrams(high)} ${unit.symbol}',
+                label: '${unit.formatGrams(high)} ${unit.symbol}',
                 onTap: () => onQuickAmount(high),
               ),
             ],
@@ -358,16 +356,7 @@ class ScanReviewCard extends StatelessWidget {
               icon: Icons.straighten_rounded,
               text: 'Enter a valid portion to see calories and macros.',
             ),
-          const SizedBox(height: 9),
-          const Text(
-            'Portions and nutrition are estimates. Adjust the food or amount before logging.',
-            style: TextStyle(
-              color: AppColors.muted,
-              fontSize: 10.5,
-              height: 1.4,
-            ),
-          ),
-          const SizedBox(height: 11),
+          const SizedBox(height: 14),
           SizedBox(
             width: double.infinity,
             height: 49,

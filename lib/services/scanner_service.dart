@@ -29,18 +29,18 @@ class ScannerService {
 
   String? get configurationError {
     if (_rawEndpoint.isEmpty) {
-      return 'AI scanning isn’t available right now. You can still add food manually.';
+      return 'Photo scanning is currently unavailable. You can still add food manually.';
     }
     final uri = Uri.tryParse(_rawEndpoint);
     if (uri == null || !uri.hasScheme || uri.host.isEmpty) {
-      return 'AI scanning isn’t available right now. You can still add food manually.';
+      return 'Photo scanning is currently unavailable. You can still add food manually.';
     }
     if (uri.scheme == 'https') return null;
     if (uri.scheme == 'http' && _isLoopback(uri.host)) return null;
     if (uri.scheme == 'http' && kDebugMode && _isPrivateNetworkHost(uri.host)) {
       return null;
     }
-    return 'AI scanning needs a secure connection. You can still add food manually.';
+    return 'Photo scanning requires a secure connection. You can still add food manually.';
   }
 
   bool get isConfigured => configurationError == null;
@@ -134,13 +134,13 @@ class ScannerService {
       return parseScanResponse(text);
     } on TimeoutException {
       throw const ScannerException(
-        'Nouri took too long to analyze this photo. The hosted scanner may be waking up. Try again in a moment, or add the food manually.',
+        'Scanning took too long for this photo. Try again in a moment, or add the food manually.',
         retryable: true,
         kind: ScannerErrorKind.network,
       );
     } on http.ClientException {
       throw const ScannerException(
-        'Cannot reach Nouri’s scanner. Check your internet connection and try again, or add the food manually.',
+        'Cannot reach the scanner right now. Check your internet connection and try again, or add the food manually.',
         retryable: true,
         kind: ScannerErrorKind.network,
       );
@@ -148,7 +148,7 @@ class ScannerService {
       rethrow;
     } catch (_) {
       throw const ScannerException(
-        'Nouri could not complete the scan. Check your connection and try again, or add the food manually.',
+        'Could not complete the scan. Check your connection and try again, or add the food manually.',
         retryable: true,
         kind: ScannerErrorKind.network,
       );
@@ -190,14 +190,14 @@ class ScannerService {
     final (detail, reason) = _parseErrorBody(body);
     if (status == 401 || status == 403) {
       return const ScannerException(
-        'AI scanning isn’t available for this app right now. You can add the food manually.',
+        'Photo scanning is unavailable right now. You can add the food manually.',
         retryable: false,
         kind: ScannerErrorKind.unavailable,
       );
     }
     if (status == 413) {
       return const ScannerException(
-        'That photo is too large for Nouri. Choose a smaller photo or add the food manually.',
+        'That photo is too large to upload. Choose a smaller photo or add the food manually.',
         retryable: false,
         kind: ScannerErrorKind.unsupported,
       );
@@ -214,7 +214,7 @@ class ScannerService {
     }
     if (status == 429) {
       return const ScannerException(
-        'Nouri is handling a lot of scans right now. Try again in a moment, or add the food manually.',
+        'Too many scan requests right now. Try again in a moment, or add the food manually.',
         retryable: true,
         kind: ScannerErrorKind.unavailable,
       );
@@ -222,7 +222,7 @@ class ScannerService {
     if (status == 504) {
       return ScannerException(
         detail ??
-            'Nouri took too long to analyze this photo. Try again in a moment, or add the food manually.',
+            'Scanning took too long for this photo. Try again in a moment, or add the food manually.',
         retryable: true,
         kind: ScannerErrorKind.network,
       );
@@ -230,14 +230,14 @@ class ScannerService {
     if (status >= 500) {
       return ScannerException(
         detail ??
-            'Nouri’s scanner is temporarily unavailable. Try again in a moment, or add the food manually.',
+            'Photo scanner is temporarily unavailable. Try again in a moment, or add the food manually.',
         retryable: true,
         kind: ScannerErrorKind.unavailable,
       );
     }
     return ScannerException(
       detail ??
-          'Nouri could not analyze that photo. Try again or add the food manually.',
+          'Could not analyze that photo. Try again or add the food manually.',
       retryable: true,
       kind: ScannerErrorKind.invalid,
     );

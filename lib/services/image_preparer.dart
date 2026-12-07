@@ -139,7 +139,7 @@ Uint8List? _resizeIfNeeded(Uint8List bytes) {
     } else {
       target = oriented;
     }
-    final encoded = Uint8List.fromList(img.encodeJpg(target, quality: 82));
+    final encoded = Uint8List.fromList(img.encodeJpg(target, quality: 90));
     return encoded.length < bytes.length ? encoded : null;
   } catch (_) {
     return null;

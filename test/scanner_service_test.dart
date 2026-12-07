@@ -85,24 +85,24 @@ void main() {
   });
 
   group('Scanner response parsing', () {
-    test('returns a validated primary food and range', () {
+    test('returns a validated primary food and tight calibrated range', () {
       final estimate = parseScanResponse(jsonEncode(validBody()));
       expect(estimate.foodName, 'Grilled chicken breast');
       expect(estimate.confidence, .82);
       expect(estimate.portionGuessG, 180);
-      expect(estimate.portionLowG, 140);
-      expect(estimate.portionHighG, 230);
+      expect(estimate.portionLowG, 162);
+      expect(estimate.portionHighG, 198);
       expect(estimate.aiFood.source, FoodSource.aiEstimate);
       expect(estimate.aiFood.kcal100, 165);
       expect(estimate.aiFood.protein100, 31);
     });
 
-    test('widens unrealistically tight portion bounds', () {
+    test('keeps a tight +/-5% calibrated margin on exact-point bounds', () {
       final estimate = parseScanResponse(
         jsonEncode(validBody(low: 100, guess: 100, high: 100)),
       );
-      expect(estimate.portionLowG, lessThanOrEqualTo(80));
-      expect(estimate.portionHighG, greaterThanOrEqualTo(120));
+      expect(estimate.portionLowG, 95);
+      expect(estimate.portionHighG, 105);
     });
 
     test('rejects non-food response with nonFood kind and no estimate', () {

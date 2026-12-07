@@ -49,7 +49,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Could not save this device’s sign-in. Try again.'),
+          content: Text('Could not sign in right now. Please try again.'),
         ),
       );
       setState(() => submitting = false);
@@ -99,7 +99,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       const SizedBox(height: 30),
                       Text(
-                        register ? 'START YOUR JOURNEY' : 'WELCOME BACK',
+                        register ? 'GET STARTED' : 'WELCOME BACK',
                         style: const TextStyle(
                           color: AppColors.green,
                           fontSize: 10,
@@ -155,7 +155,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                     maxLength: 60,
                                     decoration: const InputDecoration(
                                       labelText: 'Full name',
-                                      hintText: 'Alex Smith',
+                                      hintText: 'Your name',
                                       counterText: '',
                                       prefixIcon: Icon(Icons.person_outline),
                                     ),
@@ -283,23 +283,6 @@ class _LoginScreenState extends State<LoginScreen> {
                               showLegal(context, LegalKind.privacy),
                         ),
                       ],
-                      const SizedBox(height: 10),
-                      Container(
-                        padding: const EdgeInsets.all(13),
-                        decoration: BoxDecoration(
-                          color: AppColors.lime.withValues(alpha: .65),
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: const Text(
-                          'Local demo sign-in: credentials are validated on this device only and are never sent or stored. This phone remembers that you signed in until you sign out.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: AppColors.muted,
-                            fontSize: 11,
-                            height: 1.4,
-                          ),
-                        ),
-                      ),
                     ],
                   ),
                 ),

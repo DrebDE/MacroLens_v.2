@@ -1,4 +1,4 @@
-"""Pure validation helpers for the MacroLens scanner.
+"""Pure validation and precision-grounding helpers for the MacroLens scanner.
 
 Uses only the Python standard library so validation rules can be unit-tested
 without installing FastAPI, Pillow, or HTTP clients. Every vision-provider
@@ -11,20 +11,22 @@ import math
 import re
 from typing import Any
 
+from food_reference import match_reference_food
+
 FOOD_ONLY_MESSAGE = (
-    "Nouri scans food and drinks only. Try a clear photo of your meal or add the food manually."
+    "No food or drink was detected in this photo. Take a clear photo of your meal or add it manually."
 )
 UNCLEAR_PHOTO_MESSAGE = (
-    "That photo isn’t clear enough to identify the food. Take a clearer, well-lit photo or add the food manually."
+    "This photo is too blurry or dark. Take a clearer photo in good lighting or add the food manually."
 )
 PACKAGED_FOOD_MESSAGE = (
-    "This looks like packaged food, and Nouri can’t identify the exact product or serving from the photo. Enter the nutrition from the package label instead."
+    "Packaged food detected. For exact macros, enter the nutrition directly from the package label."
 )
 INVALID_ESTIMATE_MESSAGE = (
-    "Nouri returned an invalid estimate. Try another food photo or add the food manually."
+    "Could not read a valid food portion from this scan. Try another photo or add the food manually."
 )
 INVALID_NUTRITION_MESSAGE = (
-    "Nouri returned invalid nutrition values. Try another food photo or add the food manually."
+    "Could not verify nutrition values for this scan. Try another photo or add the food manually."
 )
 UNREADABLE_IMAGE_MESSAGE = "Upload a readable JPEG, PNG, GIF, or WebP photo."
 
@@ -33,6 +35,34 @@ MAX_PORTION_G = 5000.0
 MAX_IMAGE_BYTES = 15 * 1024 * 1024
 
 VALID_REJECTION_REASONS = {"non_food", "unclear", "packaged_unclear"}
+
+_ALCOHOL_KEYWORDS = frozenset(
+    {
+        "beer",
+        "wine",
+        "cocktail",
+        "vodka",
+        "whiskey",
+        "whisky",
+        "rum",
+        "gin",
+        "tequila",
+        "soju",
+        "sake",
+        "brandy",
+        "champagne",
+        "cider",
+        "liquor",
+        "ale",
+        "lager",
+        "stout",
+        "prosecco",
+        "margarita",
+        "mojito",
+        "sangria",
+        "alcohol",
+    }
+)
 
 
 class AnalysisError(Exception):
@@ -74,6 +104,52 @@ def _clean_text(value: Any, max_length: int) -> str:
     return cleaned[:max_length]
 
 
+def _is_alcoholic_drink(food_name: str) -> bool:
+    tokens = set(re.findall(r"[a-z]+", food_name.lower()))
+    return bool(tokens & _ALCOHOL_KEYWORDS)
+
+
+def _reconcile_nutrition(
+    food_name: str,
+    calories: float,
+    protein: float,
+    carbs: float,
+    fat: float,
+) -> tuple[float, float, float, float]:
+    """Anchors known foods to verified USDA/FNRI composition and verifies
+    Atwater energy conservation (`4*P + 4*C + 9*F`) on novel dishes.
+    """
+    ref = match_reference_food(food_name)
+    if ref is not None:
+        return (ref.calories_kcal, ref.protein_g, ref.carbs_g, ref.fat_g)
+
+    if _is_alcoholic_drink(food_name):
+        return (round(calories, 1), round(protein, 1), round(carbs, 1), round(fat, 1))
+
+    atwater_max = 4.0 * protein + 4.0 * carbs + 9.0 * fat
+    # High-fiber foods yield ~1.5-2 kcal per gram of fiber carbohydrate.
+    atwater_min = 4.0 * protein + 1.5 * carbs + 9.0 * fat
+
+    # Reject grossly contradictory calorie-vs-macro hallucinations.
+    upper_reject = atwater_max + max(90.0, 0.45 * atwater_max)
+    lower_reject = atwater_min - max(65.0, 0.40 * atwater_min)
+    if calories > upper_reject or calories < lower_reject:
+        raise AnalysisError(502, INVALID_NUTRITION_MESSAGE)
+
+    # Reconcile minor calorie drift so calories and macros stay mathematically consistent.
+    if calories > atwater_max + 15.0:
+        calories = atwater_max
+    elif calories < atwater_min - 15.0:
+        calories = atwater_min
+
+    return (
+        round(max(0.0, min(900.0, calories)), 1),
+        round(protein, 1),
+        round(carbs, 1),
+        round(fat, 1),
+    )
+
+
 def sniff_image_type(data: bytes) -> str | None:
     """Identifies supported image signatures without trusting upload metadata."""
     if data.startswith(b"\xff\xd8\xff"):
@@ -90,8 +166,8 @@ def sniff_image_type(data: bytes) -> str | None:
 def validate_image(data: bytes) -> str:
     """Validates image size and signature, returning the detected MIME type.
 
-    DeepSeek vision supports JPEG, PNG, GIF, and WebP. HEIC/HEIF and non-image
-    bytes are rejected with HTTP 415.
+    Supports JPEG, PNG, GIF, and WebP. HEIC/HEIF and non-image bytes are
+    rejected with HTTP 415.
     """
     if not data:
         raise AnalysisError(
@@ -128,10 +204,12 @@ def _rejection_error(payload: dict[str, Any]) -> AnalysisError:
 
 
 def validate_analysis(payload: Any) -> dict[str, Any]:
-    """Returns a clean, structured response or raises AnalysisError.
+    """Returns a clean, precision-validated response or raises AnalysisError.
 
-    Only one primary food or combined dish is returned. Portion bounds are
-    widened when needed so a photo never implies a measured scale weight.
+    Only one primary food or combined dish is returned. Known foods are
+    grounded against verified USDA/FNRI composition values, novel dishes are
+    verified for Atwater energy conservation, and portion bounds stay tightly
+    calibrated around the central estimate.
     """
     if not isinstance(payload, dict):
         raise AnalysisError(502, INVALID_ESTIMATE_MESSAGE)
@@ -165,11 +243,21 @@ def validate_analysis(payload: Any) -> dict[str, Any]:
     ):
         raise AnalysisError(502, INVALID_ESTIMATE_MESSAGE)
 
+    capped_confidence = round(min(confidence, 0.98), 2)
     guess = int(max(MIN_PORTION_G, min(MAX_PORTION_G, round(raw_guess))))
-    low = min(raw_low, max(MIN_PORTION_G, guess * 0.8))
-    high = max(raw_high, min(MAX_PORTION_G, guess * 1.2))
-    low_int = max(1, math.floor(low))
-    high_int = min(int(MAX_PORTION_G), math.ceil(high))
+
+    # Enforce a tight, calibrated portion band: at least +/-5% around guess,
+    # and cap sloppy wide spreads when visual identification confidence is high.
+    min_low = max(MIN_PORTION_G, guess * 0.95)
+    min_high = min(MAX_PORTION_G, guess * 1.05)
+    low = min(raw_low, min_low)
+    high = max(raw_high, min_high)
+    if capped_confidence >= 0.80:
+        low = max(low, max(MIN_PORTION_G, guess * 0.90))
+        high = min(high, min(MAX_PORTION_G, guess * 1.10))
+
+    low_int = max(1, math.floor(round(low, 6)))
+    high_int = min(int(MAX_PORTION_G), math.ceil(round(high, 6)))
     if low_int >= guess:
         low_int = max(1, guess - 1)
     if high_int <= guess:
@@ -195,6 +283,10 @@ def validate_analysis(payload: Any) -> dict[str, Any]:
     ):
         raise AnalysisError(502, INVALID_NUTRITION_MESSAGE)
 
+    final_kcal, final_protein, final_carbs, final_fat = _reconcile_nutrition(
+        food_name, calories, protein, carbs, fat
+    )
+
     clarification = _clean_text(payload.get("clarification"), 200)
     is_packaged = item.get("is_packaged") is True
     return {
@@ -202,16 +294,16 @@ def validate_analysis(payload: Any) -> dict[str, Any]:
         "items": [
             {
                 "food_name": food_name,
-                "confidence": round(min(confidence, 0.95), 2),
+                "confidence": capped_confidence,
                 "portion_guess_g": guess,
                 "portion_low_g": low_int,
                 "portion_high_g": high_int,
                 "is_packaged": is_packaged,
                 "nutrition_per_100g": {
-                    "calories_kcal": round(calories, 1),
-                    "protein_g": round(protein, 1),
-                    "carbs_g": round(carbs, 1),
-                    "fat_g": round(fat, 1),
+                    "calories_kcal": final_kcal,
+                    "protein_g": final_protein,
+                    "carbs_g": final_carbs,
+                    "fat_g": final_fat,
                 },
             }
         ],

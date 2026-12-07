@@ -363,12 +363,6 @@ class TodayScreen extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 12),
-        const Text(
-          'Portions and nutrition are estimates.',
-          textAlign: TextAlign.center,
-          style: TextStyle(color: AppColors.muted, fontSize: 10),
-        ),
       ],
     );
   }
